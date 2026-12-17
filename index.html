@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPAs y testeos de precios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0f1d42);--ink:light-dark(#0b1f4b,#e8edf8);
+--mute:light-dark(#4d5b7c,#a3b3d6);--line:light-dark(#d6dceb,#24356a);
+--band:#0b1f4b;--acc:#e0115f;--acc2:light-dark(#c20f52,#ff5c95);--accs:light-dark(#fde6ef,#3d1029);
+--blue:light-dark(#2453d6,#7d9dff);--blues:light-dark(#e6ecfd,#14275c);--tz:light-dark(#fbd3e2,#4a1633)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Red Hat Text',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Red Hat Display',system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5.5vw,52px)}h2{font-size:clamp(22px,3vw,28px)}h3{font-size:19px;line-height:1.2}
+p{margin:0}a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+.band{background:var(--band);color:#fff;padding:18px 0 32px}
+.top{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-bottom:24px}
+.brand{font:700 16px 'Red Hat Display',sans-serif;text-decoration:none;color:#fff}
+.mode{font-size:13px;color:#b9c6e6;flex:1}
+.sub{color:#c9d4ee;margin-top:10px;max-width:62ch}
+button,.btn{font:inherit;font-weight:500;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover{border-color:var(--blue)}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}.pri:hover{background:#c20f52;border-color:#c20f52}
+.ghost{background:transparent;color:#fff;border-color:#3d5287}.ghost:hover{border-color:#fff}
+.sm{min-height:36px;padding:0 12px;font-size:14px}
+:focus-visible{outline:3px solid #7d9dff;outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+textarea{min-height:88px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mute);font-weight:500}
+label>input,label>select,label>textarea{margin-top:4px}
+section{padding:32px 0 8px}
+.sh{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.sh p{color:var(--mute);font-size:15px;margin-top:6px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.mute{color:var(--mute)}
+.bad{color:var(--acc2)}.good{color:var(--blue)}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.count{display:flex;gap:28px;margin-top:24px;flex-wrap:wrap}
+.count b{display:block;font:700 40px/1 'Red Hat Display',sans-serif}.count span{font-size:14px;color:#b9c6e6}
+.quick{background:var(--panel);color:var(--ink);border-radius:16px;padding:18px}
+.quick h2{font-size:22px;margin-bottom:12px}
+.qtop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin-bottom:8px}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:16px;color:var(--ink);font-weight:500}
+.qrow input{margin:0;text-align:right}
+.qrow small{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card:hover{border-color:var(--blue)}
+.card .meta{font-size:14px;color:var(--mute);margin-top:4px}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 12px}
+.figs span,.kpi span{display:block;font-size:13px;color:var(--mute)}
+.figs b{font:700 26px/1.1 'Red Hat Display',sans-serif}.figs small{font-size:13px;color:var(--mute)}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--blues);color:var(--blue)}
+.c-curso{background:var(--accs);color:var(--acc2)}.c-ganador{background:var(--blue);color:#fff}.c-perdedor{background:var(--acc);color:#fff}.c-neutro{background:var(--line);color:var(--ink)}
+.card .chip{margin-top:12px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto minmax(0,1.3fr);gap:6px 16px;padding:14px 18px;text-decoration:none;border-top:1px solid var(--line);align-items:center}
+.trow:first-child{border-top:0}.trow:hover{background:var(--blues)}
+.warn{color:var(--acc2);font-style:normal;font-weight:500}
+.list{padding:0;overflow:hidden}
+.empty{text-align:center;padding:36px 18px;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+/* chart */
+.chart{position:relative;height:var(--h,170px);display:flex;align-items:flex-end;gap:3px}
+.col{flex:1;height:100%;display:flex;align-items:flex-end;border-radius:4px}
+.col i{display:block;width:100%;border-radius:3px 3px 0 0;background:var(--blue);min-height:3px}
+.col i.o{background:var(--acc)}.col.t{background:var(--tz)}
+.be{position:absolute;left:0;right:0;border-top:2px dashed var(--acc);pointer-events:none}
+.be span{position:absolute;right:0;bottom:2px;font-size:13px;font-weight:700;color:var(--acc2);background:var(--panel);padding:0 4px;border-radius:4px}
+.axis{display:flex;gap:3px;margin-top:6px}.axis span{flex:1;font-size:13px;text-align:center;white-space:nowrap;color:var(--mute);overflow:visible}
+.spark{--h:52px}
+.band .col i{background:#9db8ff}.band .col i.o{background:#ff4d8d}.band .col.t{background:rgba(224,17,95,.32)}
+.band .be{border-color:#ff8fb6}.band .be span{background:var(--band);color:#ff8fb6}.band .axis span{color:#b9c6e6}
+/* product */
+.back{color:#fff;text-decoration:none;font-weight:500;font-size:15px}
+.phead{display:flex;justify-content:space-between;gap:16px;align-items:end;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:26px 0 22px}
+.kpi{border-left:3px solid #3d5287;padding-left:12px}
+.kpi span{color:#b9c6e6}.kpi b{font:700 clamp(26px,3.6vw,36px)/1.1 'Red Hat Display',sans-serif}
+.kpi b.bad{color:#ff8fb6}.kpi small{display:block;font-size:13px;color:#b9c6e6}
+.cap{font-size:14px;color:#c9d4ee;margin:6px 0 14px}
+.addday{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;margin-top:22px;background:rgba(255,255,255,.06);border-radius:14px;padding:14px}
+.addday label{color:#c9d4ee}
+.addday input{background:#fff;color:#0b1f4b;border-color:transparent}
+/* tests */
+.test{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:16px}
+.test.st-curso{border-color:var(--acc)}
+.tl{padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.tmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dates{font-size:14px;font-weight:700}
+.chg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.chg div{border-radius:10px;padding:10px 12px;background:var(--blues)}
+.chg .rem{background:var(--accs)}
+.chg b{font-size:13px}.chg p{white-space:pre-wrap;font-size:15px}
+.notes{font-size:15px;color:var(--mute);white-space:pre-wrap}
+.tact{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+.tr{background:var(--blues);padding:18px 20px;border-left:1px solid var(--line)}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.boxes input{text-align:right;font-weight:700}
+.calc{margin:14px 0 0;display:grid;gap:8px}
+.calc div{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-top:1px solid var(--line);padding-top:8px}
+.calc dt{font-size:14px;color:var(--mute)}.calc dd{margin:0;font-weight:700;text-align:right}
+.calc small{font-weight:400;color:var(--mute);font-size:13px;display:block}
+.calc em{font-style:normal;font-size:14px;margin-left:4px}
+.calc .big dd{font:700 22px/1.1 'Red Hat Display',sans-serif}
+.up{color:var(--acc2)}.down{color:var(--blue)}
+/* table */
+.tw{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;padding:12px 14px;border-bottom:1px solid var(--line)}
+td{padding:8px 14px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.acts{text-align:right;white-space:nowrap}td.acts button{margin-left:6px}
+.more{display:flex;justify-content:center;padding:12px}
+/* dialogs, toast */
+dialog{border:0;border-radius:18px;padding:0;width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(5,12,30,.6)}
+.dh{padding:20px 20px 0}.dh p{color:var(--mute);font-size:15px;margin-top:6px}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px 20px}
+.full{grid-column:1/-1}
+.df{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:0 20px 20px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0b1f4b;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:none;align-items:center;gap:12px;box-shadow:0 8px 30px rgba(0,0,0,.3);z-index:9;max-width:calc(100vw - 24px)}
+#toast.on{display:flex}
+#toast button{background:transparent;color:#ff8fb6;border-color:transparent;font-weight:700}
+footer{padding:36px 0 48px;font-size:14px;color:var(--mute)}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.test{grid-template-columns:1fr}.tr{border-left:0;border-top:1px solid var(--line)}.trow{grid-template-columns:1fr}}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}.addday{grid-template-columns:1fr 1fr}.addday button{grid-column:1/-1}.fg{grid-template-columns:1fr}}
+pre,.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:calc(8em + 14px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}td.acts{text-align:start}td.acts button{margin:4px 6px 0 0}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main id="app"><div class="band"><div class="wrap"><p class="brand">CPAs y testeos</p><h1 style="margin-top:24px">Cargando…</h1></div></div></main>
+
+<dialog id="dlgP">
+ <form id="fP">
+  <div class="dh"><h2 id="dlgPt">Nuevo producto</h2><p>Elige la moneda en la que vendéis: el precio, el CPA y los tests de este producto se verán en esa moneda. La confirmación y la entrega habituales sirven para comparar cada test con lo normal.</p></div>
+  <div class="fg">
+   <label class="full">Nombre del producto<input id="fp-nombre" required autocomplete="off"></label>
+   <label class="full">Moneda en la que vendemos<select id="fp-moneda"></select></label>
+   <label>Precio de venta normal<input id="fp-precio" inputmode="decimal" autocomplete="off"></label>
+   <label>Coste del producto<input id="fp-coste" inputmode="decimal" autocomplete="off"></label>
+   <label class="full">CPA máximo rentable (por pedido)<input id="fp-cpamax" inputmode="decimal" autocomplete="off"></label>
+   <label>Confirmación habitual %<input id="fp-conf" inputmode="decimal" autocomplete="off"></label>
+   <label>Entrega habitual %<input id="fp-ent" inputmode="decimal" autocomplete="off"></label>
+   <label class="full">Notas<textarea id="fp-notas"></textarea></label>
+  </div>
+  <div class="df"><button type="button" data-act="close">Cancelar</button><button class="pri" type="submit">Guardar producto</button></div>
+ </form>
+</dialog>
+
+<dialog id="dlgT">
+ <form id="fT">
+  <div class="dh"><h2 id="dlgTt">Nuevo test de precio</h2><p>Apunta qué has cambiado y entre qué fechas. La confirmación, la entrega y el CPA los puedes rellenar luego en la ficha.</p></div>
+  <div class="fg">
+   <label>Desde<input id="ft-inicio" type="date" required></label>
+   <label>Hasta (vacío si sigue activo)<input id="ft-fin" type="date"></label>
+   <label class="full">Qué hemos cambiado<input id="ft-titulo" required autocomplete="off" placeholder="Ej.: 2x1 a 39.90 en vez de 1 ud a 29.90"></label>
+   <label>Tipo de cambio<select id="ft-tipo"><option>Precio</option><option>Oferta / bundle</option><option>Regalo</option><option>Envío</option><option>Garantía</option><option>Página / landing</option><option>Creativo</option><option>Otro</option></select></label>
+   <label>Precio de la oferta<input id="ft-precio" inputmode="decimal" autocomplete="off"></label>
+   <label>Hemos añadido<textarea id="ft-anadido"></textarea></label>
+   <label>Hemos quitado<textarea id="ft-quitado"></textarea></label>
+   <label>Confirmación %<input id="ft-conf" inputmode="decimal" autocomplete="off"></label>
+   <label>Entrega %<input id="ft-ent" inputmode="decimal" autocomplete="off"></label>
+   <label>CPA de la oferta (vacío = media de los días)<input id="ft-cpa" inputmode="decimal" autocomplete="off"></label>
+   <label>Resultado<select id="ft-res"><option value="curso">En curso</option><option value="ganador">Ganador</option><option value="perdedor">Perdedor</option><option value="neutro">Sin diferencia</option></select></label>
+   <label class="full">Notas<textarea id="ft-notas"></textarea></label>
+  </div>
+  <div class="df"><button type="button" data-act="close">Cancelar</button><button class="pri" type="submit">Guardar test</button></div>
+ </form>
+</dialog>
+
+<dialog id="dlgD">
+ <div class="dh"><h2>Datos</h2><p id="dlgDmode"></p></div>
+ <div class="fg">
+  <label class="full">Copia de seguridad (pega aquí una copia para importarla)<textarea id="fd-json" style="min-height:160px;font-size:13px"></textarea></label>
+ </div>
+ <div class="df"><button type="button" data-act="copy">Copiar copia</button><button type="button" data-act="import">Importar lo pegado</button><button class="pri" type="button" data-act="close">Cerrar</button></div>
+</dialog>
+
+<div id="toast" role="status"><span id="toastT"></span><button type="button" id="toastU" class="sm">Deshacer</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLS=['productos','cpa','tests'];
+const NUMF={productos:['precio','coste','cpaMax','conf','ent'],cpa:['cpa','gasto','pedidos'],tests:['precio','conf','ent','cpa']};
+const KEY='cpa-testeos-v1';
+const RES={curso:'En curso',ganador:'Ganador',perdedor:'Perdedor',neutro:'Sin diferencia'};
+const S={productos:{},cpa:{},tests:{}};
+let mode='init',DB=null,modeText='Conectando…',pending=false,drafts={},showAll=false,pendingDlg=null,firstDraw=true;
+const MON={USD:['Dólar estadounidense (también Ecuador, El Salvador, Panamá)','$',2],EUR:['Euro','€',2],GTQ:['Quetzal guatemalteco','Q',2],MXN:['Peso mexicano','MX$',2],COP:['Peso colombiano','COP$',0],ARS:['Peso argentino','ARS$',0],CLP:['Peso chileno','CLP$',0],PEN:['Sol peruano','S/ ',2],BOB:['Boliviano','Bs ',2],HNL:['Lempira hondureño','L ',2],NIO:['Córdoba nicaragüense','C$',2],CRC:['Colón costarricense','₡',0],DOP:['Peso dominicano','RD$',2],UYU:['Peso uruguayo','$U ',2],PYG:['Guaraní paraguayo','₲',0],BRL:['Real brasileño','R$',2],GBP:['Libra esterlina','£',2]};
+let CUR='USD';
+const useCur=p=>{CUR=p&&MON[p.moneda]?p.moneda:'USD';return p};
+$('#fp-moneda').innerHTML=Object.entries(MON).map(([k,[n]])=>`<option value="${k}">${esc(n)} · ${k}</option>`).join('');
+
+const num=v=>{if(v===''||v==null)return null;if(typeof v==='number')return isFinite(v)?v:null;let s=String(v).trim().replace(/[^\d.,-]/g,'');const lc=s.lastIndexOf(','),ld=s.lastIndexOf('.');if(lc>-1&&ld>-1){s=s.split(lc>ld?'.':',').join('').replace(',','.')}else if(lc>-1||ld>-1){const parts=s.split(lc>-1?',':'.');s=parts.length>2||parts[parts.length-1].length===3?parts.join(''):parts.join('.')}const n=parseFloat(s);return isFinite(n)?n:null};
+const fm=(n,d=2)=>n==null?'—':n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const money=n=>{if(n==null)return '—';const[,s,d]=MON[CUR];return (n<0?'-':'')+s+fm(Math.abs(n),d)};
+const pct=n=>n==null?'—':fm(n,0)+' %';
+const inv=n=>n==null?'':String(n);
+const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const utc=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
+const addD=(s,n)=>new Date(utc(s)+n*864e5).toISOString().slice(0,10);
+const diffD=(a,b)=>Math.round((utc(b)-utc(a))/864e5);
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fd=s=>{if(!s||!/^\d{4}-\d\d-\d\d$/.test(s))return '';const[y,m,d]=s.split('-').map(Number);return d+' '+MES[m-1]+(y!==new Date().getFullYear()?' '+y:'')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const clean=o=>JSON.parse(JSON.stringify(o));
+const norm=(c,d)=>{const o={...d};for(const f of NUMF[c])o[f]=num(o[f]);for(const f in o)if(typeof o[f]==='object'&&o[f]!==null)delete o[f];return o};
+
+/* ---------- data ---------- */
+const prods=()=>Object.entries(S.productos).map(([id,p])=>({id,...p})).sort((a,b)=>String(a.nombre||'').localeCompare(String(b.nombre||''),'es'));
+const dias=pid=>Object.entries(S.cpa).filter(([,c])=>c.productoId===pid&&c.fecha).map(([id,c])=>({id,...c})).sort((a,b)=>a.fecha<b.fecha?1:-1);
+const tests=pid=>Object.entries(S.tests).filter(([,t])=>!pid||t.productoId===pid).map(([id,t])=>({id,...t})).sort((a,b)=>String(b.inicio||'').localeCompare(String(a.inicio||'')));
+const avg=a=>{const v=a.map(x=>x.cpa).filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
+const finT=t=>t.fin||hoy();
+const inR=(ds,a,b)=>ds.filter(d=>d.fecha>=a&&d.fecha<=b);
+const testDe=(ts,f)=>ts.find(t=>t.inicio&&f>=t.inicio&&f<=finT(t));
+const over=(v,p)=>v!=null&&p.cpaMax!=null&&v>p.cpaMax;
+function stats(p){const ds=dias(p.id),h=hoy();return{ds,ult:ds[0]||null,m7:avg(inR(ds,addD(h,-6),h)),m30:avg(inR(ds,addD(h,-29),h))}}
+function calc(t,p,ds){
+ const r=t.inicio?inR(ds,t.inicio,finT(t)):[];const auto=avg(r);
+ const antes=t.inicio?avg(inR(ds,addD(t.inicio,-7),addD(t.inicio,-1))):null;
+ const cpa=t.cpa??auto;const dif=cpa!=null&&antes?(cpa/antes-1)*100:null;
+ const ent=t.conf&&t.ent?t.conf*t.ent/100:null,entA=p.conf&&p.ent?p.conf*p.ent/100:null;
+ const real=cpa!=null&&ent?cpa/(ent/100):null,realA=antes!=null&&entA?antes/(entA/100):null;
+ return{n:r.length,auto,antes,cpa,dif,ent,entA,real,realA}}
+
+/* ---------- storage ---------- */
+function saveLocal(){if(mode!=='db')try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(KEY)||'{}');for(const c of COLS){S[c]={};for(const[id,d]of Object.entries(j[c]||{}))if(d&&typeof d==='object')S[c][id]=norm(c,d)}}catch{}}
+const fail=e=>toast(e?.code==='quota_exceeded'?'La base de datos está llena: borra datos antiguos.':'No se pudo guardar ('+(e?.code||'error')+'). Vuelve a intentarlo.');
+async function put(c,id,d){d=clean(d);S[c][id]=d;render();if(mode==='db'){try{await DB.collection(c).doc(id).set(d)}catch(e){fail(e)}}else saveLocal()}
+async function remove(items,msg){
+ const saved=items.filter(([c,i])=>S[c][i]).map(([c,i])=>[c,i,S[c][i]]);
+ for(const[c,i]of saved)delete S[c][i];render();saveLocal();
+ toast(msg,()=>restore(saved));
+ if(mode==='db')for(const[c,i]of saved){try{await DB.collection(c).doc(i).delete()}catch(e){fail(e);break}}}
+async function restore(saved){for(const[c,i,d]of saved)S[c][i]=d;render();saveLocal();if(mode==='db')for(const[c,i,d]of saved){try{await DB.collection(c).doc(i).set(d)}catch(e){fail(e);break}}}
+function setMode(t){modeText=t;const m=$('#mode');if(m)m.textContent=t}
+function subscribe(){
+ const ok=new Set();setMode('Cargando tus datos…');
+ const timer=setTimeout(()=>setMode('No se pueden cargar los datos todavía: lo que ves puede no estar al día.'),10000);
+ for(const c of COLS)DB.collection(c).onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=norm(c,d.data()||{});S[c]=o;if(!s.metadata.fromCache){ok.add(c);if(ok.size===COLS.length){clearTimeout(timer);setMode('Guardado en tu cuenta: lo ves igual desde el móvil')}}render()},e=>{clearTimeout(timer);setMode('Sin conexión con los datos ('+(e?.code||'error')+'). Recarga la página más tarde.')})}
+async function boot(){
+ if(!window.claude?.use){mode='local';loadLocal();modeText='Guardado solo en este navegador. Haz copias desde «Datos».';draw();return}
+ draw();
+ const t=setTimeout(()=>{if(mode==='init'){mode='local';loadLocal();setMode('Sin conexión: se guarda solo en este navegador.');draw()}},10000);
+ let db=null;try{db=await window.claude.use('db')}catch{}
+ clearTimeout(t);
+ if(db){mode='db';DB=db;for(const c of COLS)S[c]={};subscribe();draw()}
+ else if(mode==='init'){mode='local';loadLocal();modeText='Guardado solo en este navegador. Haz copias desde «Datos».';draw()}}
+
+/* ---------- render ---------- */
+const app=$('#app');
+const editing=()=>document.activeElement?.closest?.('#app input,#app select,#app textarea');
+function render(){if(editing()){pending=true;return}draw()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!editing()){pending=false;draw()}},300));
+function draw(){
+ pending=false;const r=location.hash.slice(1);
+ if(mode==='init')app.innerHTML=`<div class="band"><div class="wrap"><div class="top"><span class="brand">CPAs y testeos</span><span class="mode" id="mode">${esc(modeText)}</span></div><h1>Cargando tus datos…</h1></div></div>`;
+ else app.innerHTML=r.startsWith('p-')&&S.productos[r.slice(2)]?prodView(r.slice(2)):homeView();
+ for(const e of app.querySelectorAll('[data-keep]'))if(e.id in drafts)e.value=drafts[e.id];
+ if(firstDraw&&mode!=='init'){firstDraw=false;if(pendingDlg)reopen(pendingDlg)}}
+const topBar=back=>`<div class="top">${back?'<a class="back" href="#">← Todos los productos</a>':'<span class="brand">CPAs y testeos</span>'}<span class="mode" id="mode">${esc(modeText)}</span><button class="ghost sm" data-act="datos">Datos</button></div>`;
+
+function bars(p,n,ts,axis){
+ const h=hoy(),days=[];const ds=dias(p.id),by={};for(const d of ds)by[d.fecha]=d;
+ for(let i=n-1;i>=0;i--){const f=addD(h,-i);days.push({f,v:by[f]?.cpa??null})}
+ const mx=Math.max(1,...days.map(d=>d.v||0),p.cpaMax||0)*1.12;
+ const cols=days.map(d=>{const t=testDe(ts,d.f);const tip=fd(d.f)+': '+(d.v==null?'sin dato':money(d.v))+(t?' · test: '+t.titulo:'');
+  return `<div class="col${t?' t':''}" title="${esc(tip)}">${d.v==null?'':`<i class="${over(d.v,p)?'o':''}" style="height:${(d.v/mx*100).toFixed(1)}%"></i>`}</div>`}).join('');
+ const be=p.cpaMax!=null?`<div class="be" style="bottom:${(p.cpaMax/mx*100).toFixed(1)}%">${axis?`<span>CPA máx. ${esc(money(p.cpaMax))}</span>`:''}</div>`:'';
+ const ax=axis?`<div class="axis">${days.map((d,i)=>`<span>${(n-1-i)%5===0?esc(fd(d.f).split(' ').slice(0,2).join(' ')):''}</span>`).join('')}</div>`:'';
+ return `<div class="chart${axis?'':' spark'}" role="img" aria-label="CPA de los últimos ${n} días">${cols}${be}</div>${ax}`}
+
+function homeView(){
+ const ps=prods(),h=hoy(),qd=drafts['qd-fecha']||h,act=tests().filter(t=>(t.res||'curso')==='curso'&&S.productos[t.productoId]);
+ const quick=ps.length?`<div class="qtop"><label>Fecha<input type="date" id="qd-fecha" data-keep value="${esc(qd)}"></label><button class="pri" data-act="qd-save">Guardar</button></div>
+  ${ps.map(p=>{useCur(p);const ult=dias(p.id).find(d=>d.fecha<qd);return `<label class="qrow"><span>${esc(p.nombre)}<small>${ult?'Anterior: '+esc(money(ult.cpa))+' ('+esc(fd(ult.fecha))+')':'Sin días apuntados'}</small></span><input id="qd-${p.id}" data-keep inputmode="decimal" placeholder="CPA en ${CUR}" autocomplete="off" value="${esc(inv(S.cpa[p.id+'_'+qd]?.cpa))}"></label>`}).join('')}`
+  :`<div class="empty"><b>Empieza por un producto</b>Añádelo y aquí podrás apuntar su CPA cada día.<br><br><button class="pri" data-act="add-prod">Añadir producto</button></div>`;
+ return `<div class="band"><div class="wrap">${topBar(false)}
+ <div class="hero"><div><h1>CPA diario y testeos de precios</h1><p class="sub">Apunta cada día el CPA de cada producto. Dentro de cada producto registra cada cambio que pruebas, de qué fecha a qué fecha, con su confirmación, su entrega y su CPA.</p>
+ <div class="count"><div><b>${ps.length}</b><span>productos</span></div><div><b>${act.length}</b><span>tests en curso</span></div><div><b>${ps.filter(p=>dias(p.id)[0]?.fecha===h).length}/${ps.length}</b><span>con el CPA de hoy</span></div></div></div>
+ <div class="quick"><h2>Apuntar CPA del día</h2>${quick}</div></div></div></div>
+ <div class="wrap">
+ <section><div class="sh"><div><h2>Productos</h2><p>En rosa, el CPA por encima de tu máximo rentable.</p></div><button data-act="add-prod">Añadir producto</button></div>
+ ${ps.length?`<div class="grid">${ps.map(p=>{useCur(p);const st=stats(p),ts=tests(p.id),tc=ts.filter(t=>(t.res||'curso')==='curso').length;
+  return `<a class="card" href="#p-${p.id}"><h3>${esc(p.nombre)}</h3><p class="meta">${[CUR,p.precio!=null?'Precio '+money(p.precio):'',p.cpaMax!=null?'CPA máx. '+money(p.cpaMax):''].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</p>
+  <div class="figs"><div><span>Último CPA</span><b class="${over(st.ult?.cpa,p)?'bad':''}">${esc(money(st.ult?.cpa))}</b><small>${st.ult?esc(fd(st.ult.fecha)):'sin datos'}</small></div><div><span>Media 7 días</span><b class="${over(st.m7,p)?'bad':''}">${esc(money(st.m7))}</b></div></div>
+  ${bars(p,14,ts,false)}${tc?`<span class="chip c-curso">${tc} test${tc>1?'s':''} en curso</span>`:''}</a>`}).join('')}</div>`:`<div class="panel empty"><b>Todavía no hay productos</b>Cada producto tendrá su propia página con su CPA y sus testeos.</div>`}
+ </section>
+ <section><div class="sh"><div><h2>Tests en curso</h2><p>Los que siguen abiertos en todos los productos.</p></div></div>
+ ${act.length?`<div class="panel list">${act.map(t=>{const p=S.productos[t.productoId];return `<a class="trow" href="#p-${t.productoId}"><b>${esc(p.nombre)}</b><span>${esc(t.titulo)}</span><span class="mute">desde ${esc(fd(t.inicio))}</span><span>${t.conf!=null&&t.ent!=null?'Conf. '+esc(pct(t.conf))+' · Entrega '+esc(pct(t.ent)):'<em class="warn">Falta confirmación o entrega</em>'}</span></a>`}).join('')}</div>`:`<div class="panel empty">No hay tests abiertos ahora mismo.</div>`}
+ </section></div>
+ <footer class="wrap">Coste por pedido entregado = CPA ÷ (confirmación × entrega).</footer>`}
+
+function prodView(id){
+ const p=useCur({id,...S.productos[id]}),st=stats(p),ts=tests(id),h=hoy(),tc=ts.filter(t=>(t.res||'curso')==='curso').length;
+ const info=[MON[CUR][0]+' ('+CUR+')',p.precio!=null&&'Precio '+money(p.precio),p.coste!=null&&'Coste '+money(p.coste),p.cpaMax!=null&&'CPA máx. '+money(p.cpaMax),p.conf!=null&&'Confirmación '+pct(p.conf),p.ent!=null&&'Entrega '+pct(p.ent)].filter(Boolean);
+ const k=(l,v,c,s)=>`<div class="kpi"><span>${l}</span><b class="${c?'bad':''}">${esc(v)}</b>${s?`<small>${esc(s)}</small>`:''}</div>`;
+ const rows=showAll?st.ds:st.ds.slice(0,60);
+ return `<div class="band"><div class="wrap">${topBar(true)}
+ <div class="phead"><div><h1>${esc(p.nombre)}</h1><p class="sub">${info.length?esc(info.join(' · ')):'Añade precio y CPA máximo en «Editar producto».'}</p>${p.notas?`<p class="sub" style="white-space:pre-wrap">${esc(p.notas)}</p>`:''}</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" data-act="edit-prod" data-id="${id}">Editar producto</button><button class="ghost" data-act="del-prod" data-id="${id}">Borrar</button></div></div>
+ <div class="kpis">${k('Último CPA',money(st.ult?.cpa),over(st.ult?.cpa,p),st.ult?fd(st.ult.fecha):'sin datos')}${k('Media 7 días',money(st.m7),over(st.m7,p))}${k('Media 30 días',money(st.m30),over(st.m30,p))}${k('Tests en curso',String(tc),false,ts.length+' en total')}</div>
+ ${bars(p,30,ts,true)}
+ <p class="cap" style="margin-top:12px">CPA de los últimos 30 días. Las franjas rosas son días con un test activo; las barras rosas pasan de tu CPA máximo.</p>
+ <div class="addday"><label>Fecha<input type="date" id="pd-fecha" data-keep value="${esc(h)}"></label><label>CPA (${CUR})<input id="pd-cpa" data-keep inputmode="decimal" autocomplete="off"></label><label>Gasto en ${CUR} (opcional)<input id="pd-gasto" data-keep inputmode="decimal" autocomplete="off"></label><label>Pedidos (opcional)<input id="pd-ped" data-keep inputmode="numeric" autocomplete="off"></label><button class="pri" data-act="pd-save" data-id="${id}">Guardar día</button></div>
+ </div></div>
+ <div class="wrap">
+ <section><div class="sh"><div><h2>Testeos de precios</h2><p>Cada cambio que probáis, con su confirmación, su entrega y su CPA a la derecha.</p></div><button class="pri" data-act="new-test">Nuevo test</button></div>
+ ${ts.length?ts.map(t=>testCard(t,p,st.ds)).join(''):`<div class="panel empty"><b>Sin testeos todavía</b>Cuando cambiéis el precio, la oferta, un regalo o el envío, apúntalo aquí con sus fechas.<br><br><button class="pri" data-act="new-test">Nuevo test</button></div>`}
+ </section>
+ <section><div class="sh"><div><h2>Historial de CPA</h2><p>${st.ds.length} días apuntados.</p></div></div>
+ ${st.ds.length?`<div class="tw"><table class="stack"><thead><tr><th>Fecha</th><th class="n">CPA</th><th class="n">Gasto</th><th class="n">Pedidos</th><th>Test activo</th><th></th></tr></thead><tbody>
+ ${rows.map(d=>{const t=testDe(ts,d.fecha);return `<tr><td>${esc(fd(d.fecha))}</td><td class="n ${over(d.cpa,p)?'bad':''}"><b>${esc(money(d.cpa))}</b></td><td class="n">${d.gasto!=null?esc(money(d.gasto)):''}</td><td class="n">${d.pedidos!=null?esc(fm(d.pedidos,0)):''}</td><td>${t?esc(t.titulo):''}</td><td class="acts"><button class="sm" data-act="edit-day" data-id="${esc(d.id)}">Editar</button><button class="sm" data-act="del-day" data-id="${esc(d.id)}">Borrar</button></td></tr>`}).join('')}
+ </tbody></table>${st.ds.length>60&&!showAll?`<div class="more"><button data-act="show-all">Ver los ${st.ds.length} días</button></div>`:''}</div>`:`<div class="panel empty">Aún no hay días apuntados. Usa «Guardar día» arriba.</div>`}
+ </section></div><footer class="wrap">Coste por pedido entregado = CPA ÷ (confirmación × entrega). «Antes» usa los 7 días previos al test y la confirmación y entrega habituales del producto.</footer>`}
+
+function testCard(t,p,ds){
+ const c=calc(t,p,ds),res=RES[t.res]?t.res:'curso',dur=t.inicio?diffD(t.inicio,finT(t))+1:0;
+ const box=(f,l,ph)=>`<label>${l}<input id="t-${t.id}-${f}" data-tf="${f}" data-id="${t.id}" inputmode="decimal" autocomplete="off" value="${esc(inv(t[f]))}" placeholder="${esc(ph)}"></label>`;
+ const rc=c.real!=null&&c.realA!=null?(c.real>c.realA?'up':'down'):'';
+ return `<article class="test st-${res}">
+ <div class="tl"><div class="tmeta"><span class="chip c-${res}">${RES[res]}</span>${t.tipo?`<span class="chip">${esc(t.tipo)}</span>`:''}<span class="dates">${esc(fd(t.inicio))} → ${t.fin?esc(fd(t.fin)):'hoy'} · ${dur} día${dur===1?'':'s'}</span></div>
+ <h3>${esc(t.titulo)}</h3>
+ ${t.precio!=null?`<p>Precio probado <b>${esc(money(t.precio))}</b>${p.precio!=null?` <span class="mute">· normal ${esc(money(p.precio))}</span>`:''}</p>`:''}
+ ${t.anadido||t.quitado?`<div class="chg">${t.anadido?`<div><b>Hemos añadido</b><p>${esc(t.anadido)}</p></div>`:''}${t.quitado?`<div class="rem"><b>Hemos quitado</b><p>${esc(t.quitado)}</p></div>`:''}</div>`:''}
+ ${t.notas?`<p class="notes">${esc(t.notas)}</p>`:''}
+ <div class="tact"><button class="sm" data-act="edit-test" data-id="${t.id}">Editar</button><button class="sm" data-act="del-test" data-id="${t.id}">Borrar</button></div></div>
+ <div class="tr"><div class="boxes">${box('conf','Confirmación %','—')}${box('ent','Entrega %','—')}${box('cpa','CPA oferta',c.auto!=null?'auto '+fm(c.auto):'—')}
+ <label>Resultado<select id="t-${t.id}-res" data-tf="res" data-id="${t.id}">${Object.entries(RES).map(([v,l])=>`<option value="${v}"${v===res?' selected':''}>${l}</option>`).join('')}</select></label></div>
+ <dl class="calc">
+ <div><dt>CPA medio en esas fechas</dt><dd>${c.auto!=null?esc(money(c.auto))+`<small>${c.n} día${c.n===1?'':'s'} apuntado${c.n===1?'':'s'}</small>`:'<span class="mute">sin días</span>'}</dd></div>
+ <div><dt>7 días antes del test</dt><dd>${esc(money(c.antes))}${c.dif!=null?`<em class="${c.dif>0?'up':'down'}">${c.dif>0?'+':''}${esc(fm(c.dif,1))} %</em>`:''}</dd></div>
+ <div><dt>Entregados de cada 100 pedidos</dt><dd>${c.ent!=null?esc(fm(c.ent,0)):'—'}${c.entA!=null?`<small>normal ${esc(fm(c.entA,0))}</small>`:''}</dd></div>
+ <div class="big"><dt>Coste por pedido entregado</dt><dd class="${rc}">${esc(money(c.real))}${c.realA!=null?`<small>antes ${esc(money(c.realA))}</small>`:''}</dd></div>
+ </dl></div></article>`}
+
+/* ---------- dialogs ---------- */
+const V=i=>$('#'+i).value.trim();
+function openP(id){const d=$('#dlgP'),p=id?S.productos[id]:{};d.dataset.ref=id||'';$('#dlgPt').textContent=id?'Editar producto':'Nuevo producto';
+ $('#fp-nombre').value=p.nombre||'';$('#fp-moneda').value=MON[p.moneda]?p.moneda:'USD';$('#fp-precio').value=inv(p.precio);$('#fp-coste').value=inv(p.coste);$('#fp-cpamax').value=inv(p.cpaMax);$('#fp-conf').value=inv(p.conf);$('#fp-ent').value=inv(p.ent);$('#fp-notas').value=p.notas||'';d.showModal()}
+function openT(id){const d=$('#dlgT'),t=id?S.tests[id]:{};d.dataset.ref=id||'';$('#dlgTt').textContent=id?'Editar test':'Nuevo test de precio';
+ $('#ft-inicio').value=t.inicio||hoy();$('#ft-fin').value=t.fin||'';$('#ft-titulo').value=t.titulo||'';$('#ft-tipo').value=t.tipo||'Precio';$('#ft-precio').value=inv(t.precio);
+ $('#ft-anadido').value=t.anadido||'';$('#ft-quitado').value=t.quitado||'';$('#ft-conf').value=inv(t.conf);$('#ft-ent').value=inv(t.ent);$('#ft-cpa').value=inv(t.cpa);$('#ft-res').value=t.res||'curso';$('#ft-notas').value=t.notas||'';d.showModal()}
+function openD(){$('#dlgDmode').textContent=mode==='db'?'Tus datos se guardan en tu cuenta. Aquí puedes copiar una copia de seguridad o importar una.':'Ahora mismo los datos se guardan solo en este navegador: copia la copia de seguridad de vez en cuando y guárdala.';
+ $('#fd-json').value=JSON.stringify({version:1,...S});$('#dlgD').showModal()}
+function reopen(s){const d=document.getElementById(s.id);if(!d||d.open)return;if(s.id==='dlgP')openP(s.ref&&S.productos[s.ref]?s.ref:'');else if(s.id==='dlgT')openT(s.ref&&S.tests[s.ref]?s.ref:'');else if(s.id==='dlgD')openD();for(const[i,v]of s.vals||[]){const e=document.getElementById(i);if(e)e.value=v}}
+
+$('#fP').addEventListener('submit',async e=>{e.preventDefault();const d=$('#dlgP'),id=d.dataset.ref||'p'+uid(),old=S.productos[id]||{};
+ if(!V('fp-nombre'))return;
+ await put('productos',id,{...old,nombre:V('fp-nombre'),precio:num(V('fp-precio')),coste:num(V('fp-coste')),cpaMax:num(V('fp-cpamax')),conf:num(V('fp-conf')),ent:num(V('fp-ent')),moneda:V('fp-moneda'),notas:V('fp-notas'),creado:old.creado||hoy()});
+ d.close();if(!d.dataset.ref)location.hash='p-'+id;toast('Producto guardado')});
+$('#fT').addEventListener('submit',async e=>{e.preventDefault();const d=$('#dlgT'),id=d.dataset.ref||'t'+uid(),old=S.tests[id]||{};
+ const pid=old.productoId||location.hash.slice(3);if(!S.productos[pid]){d.close();return}
+ const ini=V('ft-inicio'),fin=V('ft-fin');if(!ini||!V('ft-titulo'))return;if(fin&&fin<ini){toast('La fecha «hasta» es anterior a «desde»');return}
+ await put('tests',id,{...old,productoId:pid,inicio:ini,fin,titulo:V('ft-titulo'),tipo:V('ft-tipo'),precio:num(V('ft-precio')),anadido:V('ft-anadido'),quitado:V('ft-quitado'),conf:num(V('ft-conf')),ent:num(V('ft-ent')),cpa:num(V('ft-cpa')),res:V('ft-res'),notas:V('ft-notas')});
+ d.close();toast('Test guardado')});
+
+/* ---------- actions ---------- */
+async function qdSave(){const f=$('#qd-fecha')?.value||hoy();let n=0;const todo=[];
+ for(const p of prods()){const el=$('#qd-'+p.id);const v=el?num(el.value):null;const id=p.id+'_'+f,ex=S.cpa[id];if(v==null||(ex&&ex.cpa===v))continue;todo.push([id,{...(ex||{}),productoId:p.id,fecha:f,cpa:v}])}
+ for(const k of Object.keys(drafts))if(k.startsWith('qd-')&&k!=='qd-fecha')delete drafts[k];
+ for(const[id,d]of todo){await put('cpa',id,d);n++}
+ toast(n?`Guardado el CPA de ${n} producto${n>1?'s':''} (${fd(f)})`:'No hay cambios que guardar')}
+async function pdSave(pid){const f=$('#pd-fecha').value||hoy(),g=num($('#pd-gasto').value),pe=num($('#pd-ped').value);let c=num($('#pd-cpa').value);
+ if(c==null&&g!=null&&pe)c=Math.round(g/pe*100)/100;if(c==null){toast('Pon el CPA, o el gasto y los pedidos');return}
+ for(const k of['pd-fecha','pd-cpa','pd-gasto','pd-ped'])delete drafts[k];
+ await put('cpa',pid+'_'+f,{productoId:pid,fecha:f,cpa:c,gasto:g,pedidos:pe});useCur(S.productos[pid]);toast('Guardado el '+fd(f)+': '+money(c))}
+function fillDay(pid,f){const d=S.cpa[pid+'_'+f];const vals={'pd-fecha':f,'pd-cpa':inv(d?.cpa),'pd-gasto':inv(d?.gasto),'pd-ped':inv(d?.pedidos)};for(const[k,v]of Object.entries(vals)){drafts[k]=v;const e=$('#'+k);if(e)e.value=v}}
+
+let tT=0,tU=null;
+function toast(msg,undo){$('#toastT').textContent=msg;tU=undo||null;$('#toastU').style.display=undo?'':'none';$('#toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('on'),undo?8000:3500)}
+$('#toastU').addEventListener('click',()=>{const u=tU;tU=null;$('#toast').classList.remove('on');u?.()});
+
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,pid=location.hash.slice(3);
+ if(a==='close')b.closest('dialog')?.close();
+ else if(a==='datos')openD();
+ else if(a==='add-prod')openP();
+ else if(a==='edit-prod')openP(id);
+ else if(a==='del-prod'){const items=[['productos',id],...Object.keys(S.cpa).filter(k=>S.cpa[k].productoId===id).map(k=>['cpa',k]),...Object.keys(S.tests).filter(k=>S.tests[k].productoId===id).map(k=>['tests',k])];location.hash='';remove(items,'Producto borrado con sus días y tests')}
+ else if(a==='new-test')openT();
+ else if(a==='edit-test')openT(id);
+ else if(a==='del-test')remove([['tests',id]],'Test borrado');
+ else if(a==='qd-save')qdSave();
+ else if(a==='pd-save')pdSave(id);
+ else if(a==='edit-day'){const d=S.cpa[id];if(d){fillDay(d.productoId,d.fecha);$('#pd-cpa')?.focus();$('.addday')?.scrollIntoView({block:'center'})}}
+ else if(a==='del-day')remove([['cpa',id]],'Día borrado');
+ else if(a==='show-all'){showAll=true;draw()}
+ else if(a==='copy'){const t=$('#fd-json');try{await navigator.clipboard.writeText(t.value);toast('Copia copiada: pégala en una nota o un archivo')}catch{t.focus();t.select();toast('Selecciona el texto y cópialo a mano')}}
+ else if(a==='import')importar();
+});
+document.addEventListener('input',e=>{if(e.target.dataset?.keep!=null&&e.target.id)drafts[e.target.id]=e.target.value});
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.id==='qd-fecha'){const f=el.value||hoy();for(const p of prods()){const i=$('#qd-'+p.id);if(i){i.value=inv(S.cpa[p.id+'_'+f]?.cpa);delete drafts[i.id]}}}
+ else if(el.id==='pd-fecha')fillDay(location.hash.slice(3),el.value||hoy());
+ else if(el.dataset?.tf){const t=S.tests[el.dataset.id];if(!t)return;const f=el.dataset.tf,v=f==='res'?el.value:num(el.value);if(t[f]===v)return;put('tests',el.dataset.id,{...t,[f]:v})}});
+async function importar(){let j;try{j=JSON.parse($('#fd-json').value)}catch{toast('Eso no es una copia válida');return}
+ if(!j||!COLS.every(c=>j[c]&&typeof j[c]==='object')){toast('A la copia le faltan productos, cpa o tests');return}
+ let n=0;for(const c of COLS)for(const[id,d]of Object.entries(j[c])){if(!/^[A-Za-z0-9_.-]{1,120}$/.test(id)||!d||typeof d!=='object')continue;const o=clean(norm(c,d));S[c][id]=o;n++;if(mode==='db'){try{await DB.collection(c).doc(id).set(o)}catch(e){fail(e);render();return}}}
+ saveLocal();render();$('#dlgD').close();toast(n+' registros importados')}
+addEventListener('hashchange',()=>{showAll=false;draw();scrollTo(0,0)});
+
+/* keep what was being typed across a page update */
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>{const d=document.querySelector('dialog[open]');return{drafts,dlg:d?{id:d.id,ref:d.dataset.ref||'',vals:[...d.querySelectorAll('input,select,textarea')].filter(x=>x.id).map(x=>[x.id,x.value])}:null}});
+const start=data=>{if(data?.drafts&&typeof data.drafts==='object')drafts={...data.drafts};pendingDlg=data?.dlg||null;boot()};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
